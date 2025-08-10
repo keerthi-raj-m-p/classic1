@@ -3,49 +3,118 @@ let data = [];
 async function fetchData() {
   const res = await fetch('/api/data');
   data = await res.json();
+  populateDropdown1();
+}
 
-  const uniqueBoomLengths = [...new Set(data.map(d => d['Boom Length (m)']))].sort((a, b) => a - b);
-  const dropdown1 = document.getElementById('dropdown1');
-  dropdown1.innerHTML = '<option value="">--Select Boom Length--</option>';
-  uniqueBoomLengths.forEach(val => {
-    dropdown1.innerHTML += `<option value="${val}">${val}</option>`;
+function resetDropdowns(startFrom) {
+  const dropdownIds = ['dropdown2', 'dropdown3', 'dropdown4', 'dropdown5'];
+  const index = startFrom - 2;
+  for (let i = index; i < dropdownIds.length; i++) {
+    document.getElementById(dropdownIds[i]).innerHTML = '';
+  }
+  document.getElementById('manualInput').value = '';
+  document.getElementById('columnsData').innerHTML = '';
+  document.getElementById('formulaResult').innerHTML = '';
+}
+
+function populateDropdown1() {
+  const dropdown = document.getElementById('dropdown1');
+  dropdown.innerHTML = '<option value="">--Select Boom Length--</option>';
+  const unique = [...new Set(data.map(d => d['Boom Length (m)']))].sort((a, b) => a - b);
+  unique.forEach(val => {
+    dropdown.innerHTML += `<option value="${val}">${val}</option>`;
   });
-
-  const dropdown3 = document.getElementById('dropdown3');
-  const dropdown4 = document.getElementById('dropdown4');
-  dropdown3.innerHTML = '<option>--Pitch--</option>';
-  dropdown4.innerHTML = '<option>--Roll--</option>';
-
-  [...new Set(data.map(d => d['Pitch (deg)']))].forEach(val => {
-    dropdown3.innerHTML += `<option value="${val}">${val}</option>`;
-  });
-  [...new Set(data.map(d => d['Roll (deg)']))].forEach(val => {
-    dropdown4.innerHTML += `<option value="${val}">${val}</option>`;
+  dropdown.addEventListener('change', () => {
+    resetDropdowns(2);
+    populateDropdown2();
   });
 }
 
-function filterSecond() {
-  const val = document.getElementById('dropdown1').value;
-  const filtered = data.filter(d => d['Boom Length (m)'] == val);
-  const dropdown2 = document.getElementById('dropdown2');
-  dropdown2.innerHTML = '<option>--Radius--</option>';
-  [...new Set(filtered.map(d => d['Radius (m)']))].sort((a, b) => a - b).forEach(val => {
-    dropdown2.innerHTML += `<option value="${val}">${val}</option>`;
+function populateDropdown2() {
+  const boom = document.getElementById('dropdown1').value;
+  const dropdown = document.getElementById('dropdown2');
+  dropdown.innerHTML = '<option value="">--Select Radius--</option>';
+  const filtered = data.filter(d => d['Boom Length (m)'] == boom);
+  const unique = [...new Set(filtered.map(d => d['Radius (m)']))].sort((a, b) => a - b);
+  unique.forEach(val => {
+    dropdown.innerHTML += `<option value="${val}">${val}</option>`;
   });
-
-  // Also load dropdown5 with sorted articulation angles
-  const dropdown5 = document.getElementById('dropdown5');
-  dropdown5.innerHTML = '<option>--Articulation--</option>';
-  [...new Set(filtered.map(d => d['Articulation Angle (deg)']))].sort((a, b) => a - b).forEach(val => {
-    dropdown5.innerHTML += `<option value="${val}">${val}</option>`;
+  dropdown.addEventListener('change', () => {
+    resetDropdowns(3);
+    populateDropdown3();
   });
 }
 
-document.getElementById('manualInput').addEventListener('input', showOutput);
-document.getElementById('dropdown5').addEventListener('change', showOutput);
+function populateDropdown3() {
+  const boom = document.getElementById('dropdown1').value;
+  const radius = document.getElementById('dropdown2').value;
+  const dropdown = document.getElementById('dropdown3');
+  dropdown.innerHTML = '<option value="">--Select Pitch--</option>';
+  const filtered = data.filter(d => d['Boom Length (m)'] == boom && d['Radius (m)'] == radius);
+  const unique = [...new Set(filtered.map(d => d['Pitch (deg)']))].sort((a, b) => a - b);
+  unique.forEach(val => {
+    dropdown.innerHTML += `<option value="${val}">${val}</option>`;
+  });
+  dropdown.addEventListener('change', () => {
+    resetDropdowns(4);
+    populateDropdown4();
+  });
+}
 
-function showDiagram() {
-  document.getElementById('diagram-section').style.display = 'block';
+function populateDropdown4() {
+  const boom = document.getElementById('dropdown1').value;
+  const radius = document.getElementById('dropdown2').value;
+  const pitch = document.getElementById('dropdown3').value;
+  const dropdown = document.getElementById('dropdown4');
+  dropdown.innerHTML = '<option value="">--Select Roll--</option>';
+  const filtered = data.filter(d =>
+    d['Boom Length (m)'] == boom &&
+    d['Radius (m)'] == radius &&
+    d['Pitch (deg)'] == pitch
+  );
+  const unique = [...new Set(filtered.map(d => d['Roll (deg)']))].sort((a, b) => a - b);
+  unique.forEach(val => {
+    dropdown.innerHTML += `<option value="${val}">${val}</option>`;
+  });
+  dropdown.addEventListener('change', () => {
+    resetDropdowns(5);
+    populateDropdown5();
+  });
+}
+
+function populateDropdown5() {
+  const boom = document.getElementById('dropdown1').value;
+  const radius = document.getElementById('dropdown2').value;
+  const pitch = document.getElementById('dropdown3').value;
+  const roll = document.getElementById('dropdown4').value;
+  const dropdown = document.getElementById('dropdown5');
+  dropdown.innerHTML = '<option value="">--Select Articulation--</option>';
+  const filtered = data.filter(d =>
+    d['Boom Length (m)'] == boom &&
+    d['Radius (m)'] == radius &&
+    d['Pitch (deg)'] == pitch &&
+    d['Roll (deg)'] == roll
+  );
+  const unique = [...new Set(filtered.map(d => d['Articulation Angle (deg)']))].sort((a, b) => a - b);
+  unique.forEach(val => {
+    dropdown.innerHTML += `<option value="${val}">${val}</option>`;
+  });
+  dropdown.addEventListener('change', checkAllInputs);
+  document.getElementById('manualInput').addEventListener('input', checkAllInputs);
+}
+
+function checkAllInputs() {
+  const values = ['dropdown1', 'dropdown2', 'dropdown3', 'dropdown4', 'dropdown5'].map(id => document.getElementById(id).value);
+  const manual = document.getElementById('manualInput').value;
+  const allSelected = values.every(val => val !== '');
+  const isValidManual = manual !== '' && !isNaN(manual) && Number(manual) > 0;
+
+  if (allSelected && isValidManual) {
+    showOutput();
+  } else {
+    document.getElementById('columnsData').innerHTML = '';
+    document.getElementById('formulaResult').innerHTML = '';
+  }
 }
 
 function showOutput() {
@@ -54,6 +123,7 @@ function showOutput() {
   const pitch = +document.getElementById('dropdown3').value;
   const roll = +document.getElementById('dropdown4').value;
   const articulation = +document.getElementById('dropdown5').value;
+  const manual = +document.getElementById('manualInput').value;
 
   const result = data.find(d =>
     d['Boom Length (m)'] === boom &&
@@ -63,29 +133,33 @@ function showOutput() {
     d['Articulation Angle (deg)'] === articulation
   );
 
-  if (!result) return;
-
-  const minAxle = result['Min Front Axle Load (kg)'];
-  const maxAxle = result['Max Front Axle Load (kg)'];
-
-  const columnsText = `
-    Rated Capacity: ${result['Rated Capacity (kg)']} kg<br>
-    Min Axle Load: ${minAxle} kg<br>
-    Max Axle Load: ${maxAxle} kg<br>
-    Boom Angle: ${result['Boom Angle (deg)']} deg
-  `;
-
-  let formulaResult = null;
-  if (articulation === -40 || articulation === 40) {
-    formulaResult = minAxle + maxAxle + ((minAxle * (pitch * 1000)) / 3380);
-  } else if (articulation === -10 || articulation === 10) {
-    formulaResult = minAxle + maxAxle + ((minAxle * (pitch * 1000)) / 4531);
-  } else if (articulation === 0) {
-    formulaResult = minAxle + maxAxle + ((minAxle * (pitch * 1000)) / 4800);
+  if (!result) {
+    document.getElementById('columnsData').innerHTML = "No matching data found.";
+    document.getElementById('formulaResult').innerHTML = "";
+    return;
   }
 
-  document.getElementById('columnsData').innerHTML = columnsText;
-  document.getElementById('formulaResult').innerHTML = `<strong>Calculated Result:</strong> ${formulaResult?.toFixed(2) ?? 'N/A'}`;
+  const minAxle = +result['Min Front Axle Load (kg)'] || 0;
+  const val = articulation === -40 || articulation === 40 ? 3380 :
+              articulation === -10 || articulation === 10 ? 4531 :
+              articulation === 0 ? 4800 : 1;
+
+  const frontAxleLoad = manual + minAxle + ((manual * (radius * 1000)) / val);
+
+  const outputHTML = `
+    <strong>Boom Angle:</strong> ${result['Boom Angle (deg)']} deg<br>
+    <strong>Rated Capacity:</strong> ${result['Rated Capacity (kg)']} kg<br>
+    <strong>Hook Height:</strong> ${result['Max Hook Height (m)']} m<br>
+    <strong>Total Height:</strong> ${result['Total Height (m)']} m<br>
+  `;
+
+  document.getElementById('columnsData').innerHTML = outputHTML;
+  document.getElementById('formulaResult').innerHTML =
+    `<strong>Front Axle Load (kg):</strong> ${frontAxleLoad.toFixed(2)}`;
+}
+
+function showDiagram() {
+  document.getElementById('diagram-section').style.display = 'block';
 }
 
 fetchData();

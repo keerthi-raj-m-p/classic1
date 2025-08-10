@@ -8,7 +8,7 @@ const PORT = 3000;
 app.use(cors());
 app.use(express.static('public'));
 
-const workbook = xlsx.readFile('./data.xlsx');
+const workbook = xlsx.readFile('new.xlsx');
 const sheetName = workbook.SheetNames[0];
 const sheet = workbook.Sheets[sheetName];
 const jsonData = xlsx.utils.sheet_to_json(sheet);

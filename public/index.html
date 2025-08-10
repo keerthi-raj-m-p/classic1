@@ -8,37 +8,111 @@
 </head>
 <body>
   <div class="container">
-    <h1>Dynamic Dropdown Application</h1>
+    <h1 class="project-title">🚜 Franna Lift Planner</h1>
 
-    <div id="dummy-inputs">
-      <select><option>Dummy 1</option></select>
-      <select><option>Dummy 2</option></select>
-      <select><option>Dummy 3</option></select>
-      <select><option>Dummy 4</option></select>
-      <select><option>Dummy 5</option></select>
-      <button onclick="showDiagram()">Next</button>
-    </div>
 
-    <div id="diagram-section" style="display:none;">
-      <p>Diagram placeholder (add link/image later)</p>
+    <!-- Form Section -->
+    <form id="dummy-inputs" class="form-card" >
+      <div class="form-grid">
+        <div>
+          <label for="country">1. Country</label>
+          <select id="country" name="country" required>
+            <option value="" disabled selected>-- Select a country --</option>
+            <option value="India">India</option>
+          </select>
+        </div>
 
-      <div class="dropdowns">
-        <select id="dropdown1" onchange="filterSecond()"></select>
-        <select id="dropdown2"></select>
-        <select id="dropdown3"></select>
-        <select id="dropdown4"></select>
-        <select id="dropdown5"></select>
-        <input id="manualInput" placeholder="Enter manual value (dropdown 6)" />
+        <div>
+          <label for="model">2. Model</label>
+          <select id="model" name="model" required>
+            <option value="" disabled selected>-- Select a model --</option>
+            <option value="AT22">AT22</option>
+            <option value="ATT2-2">ATT2-2</option>
+            <option value="MAC25-5">MAC25-5</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="lmi">3. LMI</label>
+          <select id="lmi" name="lmi" required>
+            <option value="" disabled selected>-- Select a LMI --</option>
+            <option value="Robway-AS1418.5">Robway-AS1418.5</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="configuration">4. Configuration</label>
+          <select id="configuration" name="configuration" required>
+            <option value="" disabled selected>-- Select a configuration --</option>
+            <option value="WINCH">WINCH</option>
+            <option value="RHINO HOOK">RHINO HOOK</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="type">5. Type</label>
+          <select id="type" name="type" required>
+            <option value="" disabled selected>-- Select a type --</option>
+            <option value="PNC">PNC</option>
+          </select>
+        </div>
       </div>
 
-      <div id="output">
-        <h3>Results</h3>
-        <p id="columnsData"></p>
-        <p id="formulaResult"></p>
-      </div>
-    </div>
+      <button type="button" id="nextBtn">Next</button>
+    </form>
 
+    <!-- Diagram + Results Section -->
+    <!-- Diagram + Results Section -->
+<div id="diagram-section" class="results-section" style="display:none;">
+  
+  <!-- Diagram Box -->
+  <div class="diagram-box">
+    <img src="load.jpg" alt="Diagram">
+    
+    <div class="dropdowns">
+      <label>Boom Length (m)</label>
+      <select id="dropdown1" onchange="filterSecond()"></select>
+
+      <label>Radius (m)</label>
+      <select id="dropdown2"></select>
+
+      <label>Chassis pitch (deg)</label>
+      <select id="dropdown3"></select>
+
+      <label>Chassis Roll</label>
+      <select id="dropdown4"></select>
+
+      <label>Articulation Angle (deg)</label>
+      <select id="dropdown5"></select>
+
+      <label>Load (kg)</label>
+      <input id="manualInput" placeholder="Enter manual value" />
+    </div>
   </div>
+
+  <!-- Results Box BELOW -->
+  <div id="output" class="result-box">
+    <h3 class="result-title">Results</h3>
+    
+    <div class="result-item">
+      <span class="label">Columns Data:</span>
+      <span class="value" id="columnsData"></span>
+    </div>
+    
+    <div class="result-item">
+      <span class="label">Formula Result:</span>
+      <span class="value" id="formulaResult"></span>
+    </div>
+  </div>
+
+</div>
+
+
+  <script>
+    document.getElementById('nextBtn').addEventListener('click', function () {
+      document.getElementById('diagram-section').style.display = 'flex';
+    });
+  </script>
 
   <script src="script.js"></script>
 </body>
